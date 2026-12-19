@@ -1,0 +1,13 @@
+# Dependencies
+node_modules/
+
+# Compiled CSS
+assets/css/*.css
+assets/css/*.css.map
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/*
+!.vscode/extensions.json
