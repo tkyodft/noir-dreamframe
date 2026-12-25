@@ -1,0 +1,312 @@
+@use "sass:list";
+@use "sass:map";
+@use "sass:math";
+@use "maps";
+@use "functions" as fn;
+// =============================================================================
+// Typography Helper Mixins
+// =============================================================================
+
+@mixin tracking($value) {
+    $key: "#{$value}";
+
+    @if map.has-key(maps.$tracking, $key) {
+        letter-spacing: fn.tracking($key);
+    } @else {
+        letter-spacing: $value;
+    }
+}
+
+@mixin leading($value) {
+    $key: "#{$value}";
+
+    @if map.has-key(maps.$leading, $key) {
+        line-height: fn.leading($key);
+    } @else {
+        line-height: $value;
+    }
+}
+
+// =============================================================================
+// Responsive Breakpoint Mixin
+// =============================================================================
+// Generate a min-width (scale up) [=>] (default) or max-width (scale down) [<=] media query from $breakpoints map
+// or any custom value
+// @param {String|Length} $size: Breakpoint key or custom width
+// @param {String} $type [min]: 'min' for mobile first (min-width) or 'max' for max-width
+@mixin breakpoint($size, $type: min) {
+    $key: "#{$size}";
+    $value: if(map.has-key(maps.$breakpoints, $key), map.get(maps.$breakpoints, $key), $size);
+
+    @if $type == max {
+        // we subtract 0.02px to avoid overlap with min-width queries on high DPI screens
+        @media (max-width: #{$value - 0.02px}) {
+            @content;
+        }
+    } @else {
+        @media (min-width: #{$value}) {
+            @content;
+        }
+    }
+}
+
+// =============================================================================
+// Fluid Typography Mixin
+// =============================================================================
+// Generates a CSS clamp() font-size from either a $type-scale step key (e.g. "xl")
+// or an explicit ($min-size, $max-size) pair.
+// Defaults to scaling between 20rem (320px) and 75rem (1200px).
+// Accepts 'px' or 'rem' values and outputs rem values.
+// @param {Length} $min-size: minimum font size (e.g. 1rem or 16px)
+// @param {Length} $max-size: maximum font size (e.g. 2.5rem or 40px)
+// @param {Length} $min-vw: viewport width where scaling begins
+// @param {Length} $max-vw: viewport width where scaling stops
+// @param {Length} $root-size: Base root font size for px to rem conversion
+@mixin fluid-text($min-or-step, $max-size: null, $min-vw: 20rem, $max-vw: 80rem, $root-size: 16px) {
+    $min-size: null;
+    $resolved-max: $max-size;
+
+    @if $max-size == null {
+        $key: "#{$min-or-step}";
+
+        @if not map.has-key(maps.$type-scale, $key) {
+            @error 'Unknown type-scale step `#{$min-or-step}`. Available steps: #{map.keys(maps.$type-scale)}';
+        }
+
+        $pair: map.get(maps.$type-scale, $key);
+        $min-size: list.nth($pair, 1);
+        $resolved-max: list.nth($pair, 2);
+    } @else {
+        $min-size: $min-or-step;
+    }
+
+    $root: fn.strip-unit($root-size);
+
+    $min-rem: if(math.unit($min-size) == "rem", fn.strip-unit($min-size), math.div(fn.strip-unit($min-size), $root));
+    $max-rem: if(
+        math.unit($resolved-max) == "rem",
+        fn.strip-unit($resolved-max),
+        math.div(fn.strip-unit($resolved-max), $root)
+    );
+    $min-vw-rem: if(math.unit($min-vw) == "rem", fn.strip-unit($min-vw), math.div(fn.strip-unit($min-vw), $root));
+    $max-vw-rem: if(math.unit($max-vw) == "rem", fn.strip-unit($max-vw), math.div(fn.strip-unit($max-vw), $root));
+
+    $slope: math.div($max-rem - $min-rem, $max-vw-rem - $min-vw-rem);
+    $y-axis: $min-rem - ($slope * $min-vw-rem);
+
+    $slope-vw: math.div(math.round($slope * 10000), 100);
+    $y-axis-rem: math.div(math.round($y-axis * 1000), 1000);
+
+    font-size: clamp(#{$min-rem}rem, #{$y-axis-rem}rem + #{$slope-vw}vw, #{$max-rem}rem);
+}
+
+// =============================================================================
+// List Reset & Styling Mixin
+// =============================================================================
+// Resets default browser list spacing/markers or applies custom list styling.
+// @param {String} $style [none]: list-style-type value
+// @param {String} $position [null]: list-style-position (inside, outside)
+// @param {Length|List} $padding: padding value, pass null to leave untouched
+// @param {Length|List} $margin: margin value (pass null to leave untouched)
+@mixin list-style($style: none, $position: null, $padding: 0, $margin: 0) {
+    @if $style != null {
+        list-style: $style;
+    }
+
+    @if $position != null {
+        list-style-position: $position;
+    }
+
+    @if $padding != null {
+        padding: $padding;
+    }
+
+    @if $margin != null {
+        margin: $margin;
+    }
+}
+
+// =============================================================================
+// Flexbox Mixins
+// =============================================================================
+// Creates a flexbox container with optional alignment, direction, wrapping, and gap.
+// @param {String} $justify [null] - justify-content value (e.g., center, space-between)
+// @param {String} $align [null] - align-items value (e.g., center, stretch, flex-start)
+// @param {String} $direction [null] - flex-direction value (e.g., column, row-reverse)
+// @param {String} $wrap [null] - flex-wrap value (e.g., wrap)
+// @param {Length} $gap [null] - gap value (supports CSS variables or spacing tokens)
+// @param {Boolean} $inline [false] - uses inline-flex when true
+@mixin flex-layout($justify: null, $align: null, $direction: null, $wrap: null, $gap: null, $inline: false) {
+    @if $inline {
+        display: inline-flex;
+    } @else {
+        display: flex;
+    }
+
+    @if $direction != null {
+        flex-direction: $direction;
+    }
+
+    @if $wrap != null {
+        flex-wrap: $wrap;
+    }
+
+    @if $justify != null {
+        justify-content: fn.resolve-alias($justify, maps.$flex-aliases);
+    }
+
+    @if $align != null {
+        align-items: fn.resolve-alias($align, maps.$flex-aliases);
+    }
+
+    @if $gap != null {
+        gap: $gap;
+    }
+}
+
+// Configuration properties for a flex child item
+// Only outputs properties that are explicitly passed.
+// @param {Number|String|List} $flex [null] - shorthand flex value (e.g., 1, none, 0 0 250px)
+// @param {String} $align [null] - align-self value (e.g., flex-start, center, stretch)
+// @param {Number} $order [null] - order value (e.g., -1, 1, 2)
+// @param {Number} $grow [null] - flex-grow (use only if not passing $flex shorthand)
+// @param {Number} $shrink [null] - flex-shrink (use only if not passing $flex shorthand)
+// @param {Length|String} $basis [null] - flex-basis (use only if not passing $flex shorthand)
+@mixin flex-item($flex: null, $align: null, $order: null, $grow: null, $shrink: null, $basis: null) {
+    @if $flex != null {
+        flex: $flex;
+    } @else {
+        @if $grow != null {
+            flex-grow: $grow;
+        }
+
+        @if $shrink != null {
+            flex-shrink: $shrink;
+        }
+
+        @if $basis != null {
+            flex-basis: $basis;
+        }
+    }
+
+    @if $align != null {
+        align-self: fn.resolve-alias($align, maps.$flex-aliases);
+    }
+
+    @if $order != null {
+        order: $order;
+    }
+}
+
+// =============================================================================
+// CSS Grid Mixins
+// =============================================================================
+// Configure a CSS Grid container with optional shorthand alignment aliases.
+@mixin grid-layout(
+    $inline: false,
+    $align-items: null,
+    $justify-items: null,
+    $align-content: null,
+    $justify-content: null,
+    $columns: null,
+    $rows: null,
+    $gap: null,
+    $flow: null
+) {
+    @if $inline {
+        display: inline-grid;
+    } @else {
+        display: grid;
+    }
+
+    @if $align-items != null {
+        align-items: fn.resolve-alias($align-items, maps.$grid-aliases);
+    }
+
+    @if $justify-items != null {
+        justify-items: fn.resolve-alias($justify-items, maps.$grid-aliases);
+    }
+
+    @if $justify-content != null {
+        justify-content: fn.resolve-alias($justify-content, maps.$grid-aliases);
+    }
+
+    @if $align-content != null {
+        align-content: fn.resolve-alias($align-content, maps.$grid-aliases);
+    }
+
+    @if $columns != null {
+        grid-template-columns: $columns;
+    }
+
+    @if $rows != null {
+        grid-template-rows: $rows;
+    }
+
+    @if $gap != null {
+        gap: $gap;
+    }
+
+    @if $flow != null {
+        grid-auto-flow: $flow;
+    }
+}
+
+// Configures placement and self alignment for a grid child item.
+@mixin grid-item($column: null, $row: null, $area: null, $justify: null, $align: null) {
+    @if $column != null {
+        grid-column: $column;
+    }
+
+    @if $row != null {
+        grid-row: $row;
+    }
+
+    @if $area != null {
+        grid-area: $area;
+    }
+
+    @if $justify != null {
+        justify-self: fn.resolve-alias($justify, maps.$grid-aliases);
+    }
+
+    @if $align != null {
+        align-self: fn.resolve-alias($align, maps.$grid-aliases);
+    }
+}
+
+// =============================================================================
+// Positioning Mixin
+// =============================================================================
+// Configure element positioning and coordinates
+@mixin position($type: relative, $top: null, $right: null, $bottom: null, $left: null, $inset: null, $z: null) {
+    position: $type;
+
+    @if $inset != null {
+        inset: $inset;
+    } @else {
+        @if $top != null {
+            top: $top;
+        }
+
+        @if $right != null {
+            right: $right;
+        }
+
+        @if $bottom != null {
+            bottom: $bottom;
+        }
+
+        @if $left != null {
+            left: $left;
+        }
+    }
+
+    @if $z != null {
+        @if map.has-key(maps.$z-index, "#{$z}") {
+            z-index: fn.z-index($z);
+        } @else {
+            z-index: $z;
+        }
+    }
+}

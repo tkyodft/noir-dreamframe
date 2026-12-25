@@ -1,0 +1,94 @@
+@use "sass:map";
+@use "sass:math";
+@use "sass:meta";
+@use "maps";
+
+// Resolves Flexbox and CSS Grid aliases
+@function resolve-alias($value, $alias-map) {
+    @if $value == null {
+        @return null;
+    }
+
+    $key: "#{$value}";
+
+    @if map.has-key($alias-map, $key) {
+        @return map.get($alias-map, $key);
+    }
+
+    @return $value;
+}
+
+// Strip unit
+@function strip-unit($number) {
+    @if meta.type-of($number) == "number" and not math.is-unitless($number) {
+        @return math.div($number, $number * 0 + 1);
+    }
+
+    @return $number;
+}
+
+// Return z-index maps
+@function z-index($key) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key(maps.$z-index, $lookup) {
+        @error 'Unknown z-index key `#{$key}`. Available keys: #{map.keys(maps.$z-index)}';
+    }
+
+    @return map.get(maps.$z-index, $lookup);
+}
+
+// Return spacing/padding maps
+@function space($key) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key(maps.$spacing, $lookup) {
+        @error 'Unknown spacing token `#{$key}`. Available tokens: #{map.keys(maps.$spacing)}';
+    }
+
+    @return map.get(maps.$spacing, $lookup);
+}
+
+// Return tracking (letter spacing) maps
+@function tracking($key) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key(maps.$tracking, $lookup) {
+        @error 'Unknown tracking token `#{$key}`. Available tokens: #{map.keys(maps.$tracking)}';
+    }
+
+    @return map.get(maps.$tracking, $lookup);
+}
+
+// Return leading (line height) maps
+@function leading($key) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key(maps.$leading, $lookup) {
+        @error 'Unknown leading token `#{$key}`. Available tokens: #{map.keys(maps.$leading)}';
+    }
+
+    @return map.get(maps.$leading, $lookup);
+}
+
+// Return font family maps
+@function font($key) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key(maps.$font-family, $lookup) {
+        @error 'Unknown font family `#{$key}`. Available families: #{map.keys(maps.$font-family)}';
+    }
+
+    @return map.get(maps.$font-family, $lookup);
+}
+
+// Return font-weight maps
+@function weight($key) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key(maps.$font-weight, $lookup) {
+        @error 'Unknown font weight `#{$key}`. Available weights: #{map.keys(maps.$font-weight)}';
+    }
+
+    @return map-get(maps.$font-weight, $lookup);
+}

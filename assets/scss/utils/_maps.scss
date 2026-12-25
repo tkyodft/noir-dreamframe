@@ -1,0 +1,182 @@
+@use "sass:math";
+
+// =============================================================================
+// Breakpoints
+// =============================================================================
+$breakpoints: (
+    "xs": 480px,
+    // 40rem
+    "sm": 640px,
+    // 48rem
+    "md": 768px,
+    // 64rem
+    "lg": 1024px,
+    // 80rem
+    "xl": 1280px,
+    // 96rem
+    "2xl": 1536px,
+) !default;
+
+// =============================================================================
+// Z-Index
+// =============================================================================
+$z-index: (
+    "z-1": 1,
+    "z-2": 2,
+    "z-3": 3,
+    "z-4": 4,
+    "z-5": 5,
+) !default;
+
+// =============================================================================
+// Flexbox and CSS Grid Aliases
+// =============================================================================
+$flex-aliases: (
+    "start": flex-start,
+    "end": flex-end,
+    "between": space-between,
+    "around": space-around,
+    "evenly": space-evenly,
+);
+
+$grid-aliases: (
+    "start": start,
+    "end": end,
+    "between": space-between,
+    "around": space-around,
+    "evenly": space-evenly,
+);
+
+// =============================================================================
+// Fluid Font Sizes
+// =============================================================================
+// Fluid type scale — (min, max) pairs
+// Scales linearly between 20rem (320px) and 80rem (1280px) viewport widths.
+$type-scale: (
+    // 12px -> 13px
+    "xs": (
+        0.75rem,
+        0.8125rem,
+    ),
+    // 13px -> 14px
+    "sm": (
+        0.8125rem,
+        0.875rem,
+    ),
+    // 15px -> 16px
+    "base": (
+        0.9375rem,
+        1rem,
+    ),
+    // 18px -> 22px for lead text, sub-labels
+    "lg": (
+        1.125rem,
+        1.375rem,
+    ),
+    // 24px -> 32px for h3 / section headings
+    "xl": (
+        1.5rem,
+        2rem,
+    ),
+    // 36px -> 56px for h2 / page headings
+    "2xl": (
+        2.25rem,
+        3.5rem,
+    ),
+    // 48px → 88px for display
+    "display": (
+        3rem,
+        5.5rem,
+    ),
+) !default;
+
+// =============================================================================
+// Spacing, Tracking (Letter-Spacing), & Leading (Line-Height)
+// =============================================================================
+
+$spacer: 1rem !default;
+
+// Primary spacing scale (used for padding, margin, and gap)
+$spacing: (
+    // 0.25rem (4px)
+    "xs": math.div($spacer, 4),
+    // 0.5rem (8px)
+    "sm": math.div($spacer, 2),
+    // 1rem (16px)
+    "md": $spacer,
+    // 1.5rem (24px)
+    "lg": math.div($spacer * 3, 2),
+    // 2rem (32px)
+    "xl": $spacer * 2,
+    // 3rem (48px)
+    "2xl": $spacer * 3,
+    // 4rem (64px)
+    "3xl": $spacer * 4,
+    // 5rem (80px)
+    "4xl": $spacer * 5,
+    // 6rem (96px)
+    "5xl": $spacer * 6,
+    // 7rem (112px)
+    "6xl": $spacer * 7,
+    // 8rem (128px)
+    "7xl": $spacer * 8,
+) !default;
+
+// Alias for backward compatibility
+$padding: $spacing !default;
+
+// =============================================================================
+// Letter Spacing (Tracking) and Line-Height (Leading)
+// =============================================================================
+$letter-spacing: (
+    "tightest": -0.05em,
+    "tight": -0.025em,
+    "normal": 0em,
+    "wide": 0.05em,
+    "wider": 0.12em,
+    "widest": 0.2em,
+) !default;
+
+$line-height: (
+    "none": 1,
+    "tight": 1.15,
+    "heading": 1.25,
+    "normal": 1.5,
+    "relaxed": 1.65,
+    "loose": 1.8,
+) !default;
+
+$tracking: $letter-spacing !default;
+$leading: $line-height !default;
+
+// =============================================================================
+// Fonts and Font Weights
+// =============================================================================
+$font-family: (
+    "sans": (
+        "Inter",
+        system-ui,
+        -apple-system,
+        sans-serif,
+    ),
+    "serif": (
+        "Playfair Display",
+        Georgia,
+        "Times New Roman",
+        serif,
+    ),
+    "round": (
+        "Varela Round",
+        "Inter",
+        sans-serif,
+    ),
+) !default;
+
+$font-weight: (
+    "light": 300,
+    "regular": 400,
+    "medium": 500,
+    "semibold": 600,
+    "bold": 700,
+    "boldest": 900,
+) !default;
