@@ -1,0 +1,57 @@
+// =============================================================================
+// Colors and Tokens
+// =============================================================================
+// Surfaces
+$bg: #16131c !default;
+$bg-2: #18151e !default;
+$nav: #1c1924 !default;
+$surface: #221d2a !default;
+$surface-2: #2a2434 !default;
+$surface-3: #342c40 !default;
+$line: #3e3849 !default;
+$line-soft: #2e2938 !default;
+$line-strong: #6e4f83 !default;
+
+// Text
+$text: #c8b3a7 !default;
+$text-hi: #ffdfce !default;
+$muted: #8a8193 !default;
+
+// Accents
+$link: #9e89bc !default;
+$link-hover: #c6bfe0 !default;
+$lav: #e4d1f2 !default;
+$lav-2: #d3b8e0 !default;
+$plum: #6e4f83 !default;
+$plum-hi: #8a68a3 !default;
+$rose: #c46a86 !default;
+
+// Supporting colors
+$white: #fff !default;
+$black: #000 !default;
+$void: #0d0b12 !default;
+$bold-ink: #b597da !default;
+$italic-ink: #a38b95 !default;
+$status-online: #7bd389 !default;
+$warn-border: #c4924d !default;
+$warn-text: #e3c79c !default;
+$warn-strong: #f0d4a8 !default;
+$danger-border: #b15e6e !default;
+$danger-text: #e09aa8 !default;
+
+// Gradients
+$grad-text: linear-gradient(90deg, $link 0%, $lav-2 45%, $text-hi 100%) !default;
+$grad-btn: linear-gradient(135deg, #7c5a96 0%, #5c4170 100%) !default;
+
+// Shadows & Glows
+$shadow:
+    0 4px 12px rgb(0 0 0 / 0.4),
+    0 1px 2px rgb(174 142 121 / 0.1) !default;
+$shadow-lg: 0 24px 60px -20px rgb(0 0 0 / 0.7) !default;
+$glow:
+    0 0 0 1px rgb(158 137 188 / 0.35),
+    0 18px 50px -18px rgb(140 100 180 / 0.55) !default;
+
+// Layout dimensions
+$container-max-width: 76rem !default;
+$nav-height: 4rem !default;
