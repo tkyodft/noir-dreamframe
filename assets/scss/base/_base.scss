@@ -1,0 +1,93 @@
+@use "sass:color";
+@use "../utils" as *;
+
+// -----------------------------------------------------------------------------
+// Reset & Base Styles
+// -----------------------------------------------------------------------------
+*,
+*::before,
+*::after {
+    box-sizing: border-box;
+}
+
+:where(*:not(dialog)) {
+    margin: 0;
+    padding: 0;
+}
+
+html {
+    color-scheme: dark;
+    scrollbar-gutter: stable;
+    font-size: 100%;
+}
+
+body {
+    @include position();
+    @include flex-layout($direction: column);
+    @include leading("relaxed");
+    @include font-family("inter");
+    isolation: isolate;
+    min-block-size: 100dvh;
+    background: $bg url(/noir-dreamframe/assets/images/background.webp);
+    color: $text;
+    text-rendering: optimizeLegibility;
+    font-size: 1rem;
+    overflow-x: clip;
+
+    &::before {
+        content: "";
+        @include position($type: fixed, $inset: 0, $z: "z-neg3");
+        pointer-events: none;
+        background:
+            radial-gradient(60% 45% at 18% 8%, rgb(138 104 163 / 0.14), transparent 70%),
+            radial-gradient(50% 40% at 86% 24%, rgb(196 106 134 / 0.09), transparent 72%),
+            radial-gradient(55% 45% at 50% 92%, rgb(110 79 131 / 0.12), transparent 75%);
+    }
+}
+
+img,
+svg,
+video,
+canvas {
+    display: block;
+    max-width: 100%;
+}
+
+img,
+picture,
+video,
+canvas {
+    height: auto;
+}
+
+a {
+    color: $link;
+    text-decoration: none;
+    transition: color 0.18 transition("ease");
+
+    &:hover {
+        color: $link-hover;
+    }
+}
+
+:focus-visible {
+    outline: 2px solid $lav;
+    outline-offset: 3px;
+    border-radius: radius("xs");
+}
+
+button,
+input,
+select,
+textarea {
+    font: inherit;
+    color: inherit;
+}
+
+:where(ul[class], ol[class]) {
+    @include list-style();
+}
+
+table {
+    border-collapse: collapse;
+}
