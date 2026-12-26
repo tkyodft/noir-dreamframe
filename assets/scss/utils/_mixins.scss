@@ -28,6 +28,13 @@
 }
 
 // =============================================================================
+// Font Family Mixin
+// =============================================================================
+@mixin font-family($key: "base") {
+    font-family: fn.font($key);
+}
+
+// =============================================================================
 // Responsive Breakpoint Mixin
 // =============================================================================
 // Generate a min-width (scale up) [=>] (default) or max-width (scale down) [<=] media query from $breakpoints map
@@ -36,7 +43,7 @@
 // @param {String} $type [min]: 'min' for mobile first (min-width) or 'max' for max-width
 @mixin breakpoint($size, $type: min) {
     $key: "#{$size}";
-    $value: if(map.has-key(maps.$breakpoints, $key), map.get(maps.$breakpoints, $key), $size);
+    $value: if(sass(map.has-key(maps.$breakpoints, $key)): map.get(maps.$breakpoints, $key); else: $size);
 
     @if $type == max {
         // we subtract 0.02px to avoid overlap with min-width queries on high DPI screens
@@ -82,14 +89,19 @@
 
     $root: fn.strip-unit($root-size);
 
-    $min-rem: if(math.unit($min-size) == "rem", fn.strip-unit($min-size), math.div(fn.strip-unit($min-size), $root));
-    $max-rem: if(
-        math.unit($resolved-max) == "rem",
-        fn.strip-unit($resolved-max),
-        math.div(fn.strip-unit($resolved-max), $root)
+    $min-rem: if(
+        sass(math.unit($min-size) == "rem"): fn.strip-unit($min-size); else: math.div(fn.strip-unit($min-size), $root)
     );
-    $min-vw-rem: if(math.unit($min-vw) == "rem", fn.strip-unit($min-vw), math.div(fn.strip-unit($min-vw), $root));
-    $max-vw-rem: if(math.unit($max-vw) == "rem", fn.strip-unit($max-vw), math.div(fn.strip-unit($max-vw), $root));
+    $max-rem: if(
+        sass(math.unit($resolved-max) == "rem"): fn.strip-unit($resolved-max);
+            else: math.div(fn.strip-unit($resolved-max), $root)
+    );
+    $min-vw-rem: if(
+        sass(math.unit($min-vw) == "rem"): fn.strip-unit($min-vw); else: math.div(fn.strip-unit($min-vw), $root)
+    );
+    $max-vw-rem: if(
+        sass(math.unit($max-vw) == "rem"): fn.strip-unit($max-vw); else: math.div(fn.strip-unit($max-vw), $root)
+    );
 
     $slope: math.div($max-rem - $min-rem, $max-vw-rem - $min-vw-rem);
     $y-axis: $min-rem - ($slope * $min-vw-rem);
