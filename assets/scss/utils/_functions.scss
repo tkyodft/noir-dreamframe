@@ -1,7 +1,20 @@
+@use "sass:list";
 @use "sass:map";
 @use "sass:math";
 @use "sass:meta";
+@use "sass:string";
 @use "maps";
+
+// Internal helper for safe map lookups
+@function _fetch($map, $key, $label) {
+    $lookup: "#{$key}";
+
+    @if not map.has-key($map, $lookup) {
+        @error 'Unknown #{$label} `#{$key}`. Available keys: #{map.keys($map)}';
+    }
+
+    @return map.get($map, $lookup);
+}
 
 // Resolves Flexbox and CSS Grid aliases
 @function resolve-alias($value, $alias-map) {
@@ -29,66 +42,79 @@
 
 // Return z-index maps
 @function z-index($key) {
-    $lookup: "#{$key}";
-
-    @if not map.has-key(maps.$z-index, $lookup) {
-        @error 'Unknown z-index key `#{$key}`. Available keys: #{map.keys(maps.$z-index)}';
-    }
-
-    @return map.get(maps.$z-index, $lookup);
+    @return _fetch(maps.$z-index, $key, "z-index key");
 }
 
-// Return spacing/padding maps
-@function space($key) {
-    $lookup: "#{$key}";
+// Return spacing/padding maps (supports multiple keys & negative prefixes like "-md")
+@function space($keys...) {
+    $result: ();
 
-    @if not map.has-key(maps.$spacing, $lookup) {
-        @error 'Unknown spacing token `#{$key}`. Available tokens: #{map.keys(maps.$spacing)}';
+    @each $key in $keys {
+        $str: "#{$key}";
+        $is-neg: string.index($str, "-") == 1;
+        $token: if(sass($is-neg): string.slice($str, 2); else: $str);
+        $val: _fetch(maps.$spacing, $token, "spacing token");
+
+        @if $is-neg {
+            $val: -$val;
+        }
+
+        $result: list.append($result, $val, space);
     }
 
-    @return map.get(maps.$spacing, $lookup);
+    @if list.length($result) == 1 {
+        @return list.nth($result, 1);
+    }
+
+    @return $result;
+}
+
+// Fluid spacing clamp() helper using $spacing tokens or explicit lengths
+@function fluid-space($min, $max, $min-vw: 20rem, $max-vw: 80rem, $root-size: 16px) {
+    $min-val: if(sass(meta.type-of($min) == "string"): space($min); else: $min);
+    $max-val: if(sass(meta.type-of($max) == "string"): space($max); else: $max);
+
+    $root: strip-unit($root-size);
+    $min-rem: if(sass(math.unit($min-val) == "rem"): strip-unit($min-val); else: math.div(strip-unit($min-val), $root));
+    $max-rem: if(sass(math.unit($max-val) == "rem"): strip-unit($max-val); else: math.div(strip-unit($max-val), $root));
+    $min-vw-rem: if(sass(math.unit($min-vw) == "rem"): strip-unit($min-vw); else: math.div(strip-unit($min-vw), $root));
+    $max-vw-rem: if(sass(math.unit($max-vw) == "rem"): strip-unit($max-vw); else: math.div(strip-unit($max-vw), $root));
+
+    $slope: math.div($max-rem - $min-rem, $max-vw-rem - $min-vw-rem);
+    $y-axis: $min-rem - ($slope * $min-vw-rem);
+
+    $slope-vw: math.div(math.round($slope * 10000), 100);
+    $y-axis-rem: math.div(math.round($y-axis * 1000), 1000);
+
+    @return clamp(#{$min-rem}rem, #{$y-axis-rem}rem + #{$slope-vw}vw, #{$max-rem}rem);
 }
 
 // Return tracking (letter spacing) maps
 @function tracking($key) {
-    $lookup: "#{$key}";
-
-    @if not map.has-key(maps.$tracking, $lookup) {
-        @error 'Unknown tracking token `#{$key}`. Available tokens: #{map.keys(maps.$tracking)}';
-    }
-
-    @return map.get(maps.$tracking, $lookup);
+    @return _fetch(maps.$tracking, $key, "tracking token");
 }
 
 // Return leading (line height) maps
 @function leading($key) {
-    $lookup: "#{$key}";
-
-    @if not map.has-key(maps.$leading, $lookup) {
-        @error 'Unknown leading token `#{$key}`. Available tokens: #{map.keys(maps.$leading)}';
-    }
-
-    @return map.get(maps.$leading, $lookup);
+    @return _fetch(maps.$leading, $key, "leading token");
 }
 
 // Return font family maps
 @function font($key) {
-    $lookup: "#{$key}";
-
-    @if not map.has-key(maps.$font-family, $lookup) {
-        @error 'Unknown font family `#{$key}`. Available families: #{map.keys(maps.$font-family)}';
-    }
-
-    @return map.get(maps.$font-family, $lookup);
+    @return _fetch(maps.$font-family, $key, "font family");
 }
 
 // Return font-weight maps
 @function weight($key) {
-    $lookup: "#{$key}";
+    @return _fetch(maps.$font-weight, $key, "font weight");
+}
 
-    @if not map.has-key(maps.$font-weight, $lookup) {
-        @error 'Unknown font weight `#{$key}`. Available weights: #{map.keys(maps.$font-weight)}';
-    }
+// Return radius maps
+@function radius($key) {
+    @return _fetch(maps.$radius, $key, "border radius");
+}
 
-    @return map-get(maps.$font-weight, $lookup);
+// Return transition maps
+@function transition($key) {
+    @return _fetch(maps.$transition, $key, "transition");
 }
