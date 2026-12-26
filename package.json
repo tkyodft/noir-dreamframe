@@ -7,10 +7,12 @@
     "sass": "sass assets/scss:assets/css --watch",
     "postcss": "postcss assets/css/main.css -o assets/css/main.min.css",
     "build": "sass assets/scss:assets/css --no-source-map && postcss assets/css/main.css -o assets/css/main.min.css",
-    "format": "prettier --write \"**/*.{html,scss,css,js}\""
+    "format": "prettier --write \"**/*.{html,scss,css,js}\"",
+    "dev": "concurrently \"sass assets/scss:assets/css --watch\" \"postcss assets/css/main.css -o assets/css/main.min.css --watch\""
   },
   "devDependencies": {
     "autoprefixer": "^10.4.20",
+    "concurrently": "^10.1.0",
     "cssnano": "^7.0.6",
     "postcss": "^8.4.49",
     "postcss-cli": "^11.0.0",
