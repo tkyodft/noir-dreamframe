@@ -1,0 +1,53 @@
+@use "../utils/" as *;
+// =============================================================================
+// Base Typography
+// =============================================================================
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    @include leading("tight");
+    @include tracking("tight");
+    color: $text-hi;
+    @include font-family("playfair");
+    @include weight("bold");
+    overflow-wrap: break-word;
+    text-wrap: balance;
+}
+
+p,
+li,
+figcaption {
+    overflow-wrap: break-word;
+}
+
+p {
+    text-wrap: pretty;
+}
+
+strong,
+b {
+    color: $bold-ink;
+    @include weight("semibold");
+}
+
+em,
+i {
+    color: $italic-ink;
+    font-style: italic;
+}
+
+kbd {
+    display: inline-block;
+    padding: 0.12em 0.45em;
+    border: 1px solid $line;
+    border-bottom-width: 2px;
+    border-radius: radius("xs");
+    background: $surface-2;
+    color: $lav;
+    font-family: font("inter");
+    font-size: 0.78em;
+    line-height: 1.3;
+}
